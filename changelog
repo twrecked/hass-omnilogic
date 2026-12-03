@@ -1,3 +1,5 @@
+0.2.2:
+  Add chlorinator generating binary sensor (status bitmask generating flag).
 0.2.1:
   Honor the saved polling interval and reload the integration when options change.
   Fix the Configure dialog on Home Assistant versions with a read-only config entry.

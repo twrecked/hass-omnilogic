@@ -9,6 +9,7 @@ This custom integration overrides the core `omnilogic` component in Home Assista
 Compared to core Home Assistant OmniLogic:
 * **Heater Binary Sensors**: Adds binary sensor entities (`heaterState`) for heater operation.
 * **Instant Salt Level Sensor**: Adds instant salt level sensor support.
+* **Chlorinator Generating Binary Sensor**: Adds a binary sensor entity (`Generating`, device class `running`) reporting whether the salt cell is actively generating chlorine.
 * **Temperature Sensor Fixes**: Handles negative temperature values appropriately.
 * **Configurable Polling Interval**: Option to configure the polling interval from integration options.
 * **Native Light Controls**: ColorLogic lights appear as on/off `light` entities. They turn on with Warm White (speed 4, brightness 2) on V2 hardware or Cloud White on V1 hardware. Relay-controlled lights remain `switch` entities.

@@ -95,7 +95,84 @@ class OmnilogicBinarySensor(OmniLogicEntity, BinarySensorEntity):
             self.async_write_ha_state()
 
 
+class OmniLogicChlorinatorGeneratingBinarySensor(OmnilogicBinarySensor):
+    """Define a binary sensor reporting whether the chlorinator is generating."""
+
+    CHLOR_STATUS_GENERATING = 0x04
+
+    def __init__(
+            self,
+            coordinator: OmniLogicUpdateCoordinator,
+            kind: str,
+            name: str,
+            device_class: str,
+            icon: str,
+            item_id: tuple,
+            state_key: str,
+    ) -> None:
+        """Initialize the chlorinator generating binary sensor."""
+        super().__init__(
+            coordinator=coordinator,
+            kind=kind,
+            name=name,
+            device_class=device_class,
+            icon=icon,
+            item_id=item_id,
+            state_key=state_key,
+        )
+        self._attr_is_on = self._is_generating()
+
+    def _is_generating(self) -> bool:
+        """Return True if the status bitmask indicates actively generating."""
+        item = self.coordinator.data.get(self._item_id, {})
+        status_raw = item.get(self._state_key)
+        if status_raw is None:
+            return False
+        try:
+            return (int(status_raw) & self.CHLOR_STATUS_GENERATING) != 0
+        except (ValueError, TypeError):
+            return False
+
+    @property
+    def available(self) -> bool:
+        """Return True if coordinator is successful and status data is present."""
+        if not super().available:
+            return False
+        item = self.coordinator.data.get(self._item_id)
+        if item is None or self._state_key not in item:
+            return False
+        try:
+            int(item[self._state_key])
+            return True
+        except (ValueError, TypeError):
+            return False
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Handle updated data from the coordinator."""
+        new_is_on = self._is_generating()
+        if self._attr_is_on != new_is_on:
+            self._attr_is_on = new_is_on
+            _LOGGER.debug(f"Updated {self._name} generating state: {self._attr_is_on}")
+        self.async_write_ha_state()
+
+
 SENSOR_TYPES: dict[tuple[int, str], list[dict[str, Any]]] = {
+    (6, "Chlorinator"): [
+        {
+            "entity_classes": {"status": OmniLogicChlorinatorGeneratingBinarySensor},
+            "name": "Generating",
+            "kind": "chlorinator_generating",
+            "device_class": BinarySensorDeviceClass.RUNNING,
+            "icon": None,
+            "guard_condition": [
+                {
+                    "Shared-Type": "BOW_SHARED_EQUIPMENT",
+                    "status": "0",
+                },
+            ],
+        },
+    ],
     (6, "Heaters"): [
         {
             "entity_classes": {"heaterState": OmnilogicBinarySensor},
